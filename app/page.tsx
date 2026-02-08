@@ -1,25 +1,20 @@
-'use client';
-
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import IntroScreen from './sections/IntroScreen';
+import Era1 from './sections/Era1';
+import Era2 from './sections/Era2';
 
 export default function Home() {
   return (
     <main className="relative">
+      {/* Intro Screen (1997 style) */}
       <IntroScreen />
-      
-      {/* Era 1 placeholder */}
-      <motion.div 
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 1 }}
-        className="min-h-screen bg-gray-900 flex items-center justify-center"
-      >
-        <p className="text-white text-2xl">
-          📞 Era 1 (1997-2000) coming soon...
-        </p>
-      </motion.div>
+
+      {/* Era 1: 1997-2000 */}
+      <Era1 />
+
+      {/* Era 2: 2003-2007 */}
+      <Era2 />
+
+      {/* More eras will be added here */}
     </main>
   );
 }
