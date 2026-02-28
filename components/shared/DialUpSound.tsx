@@ -10,14 +10,14 @@ export default function DialUpSound() {
   >('idle');
   const [hasAudio, setHasAudio] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<NodeJS.Timeout>(undefined);
 
   useEffect(() => {
     // Check if audio file exists
     fetch('/audio/dial-up.mp3')
       .then(() => setHasAudio(true))
       .catch(() => setHasAudio(false));
-      
+
     return () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -40,7 +40,7 @@ export default function DialUpSound() {
     setConnectionPhase('handshake');
 
     await wait(2000);
-    
+
     // Random success/failure
     if (Math.random() > 0.3) {
       setConnectionPhase('connected');
@@ -182,8 +182,8 @@ export default function DialUpSound() {
           onClick={playSequence}
           disabled={isPlaying}
           className={`flex-1 py-2 px-4 border-2 border-black font-bold font-comic transition-all
-            ${isPlaying 
-              ? 'bg-gray-400 cursor-not-allowed' 
+            ${isPlaying
+              ? 'bg-gray-400 cursor-not-allowed'
               : 'bg-green-300 hover:bg-green-400 active:translate-y-1'
             }`}
         >
@@ -238,9 +238,8 @@ function LED({
       <motion.div
         animate={blink && isOn ? { opacity: [1, 0.3, 1] } : {}}
         transition={{ duration: 0.5, repeat: Infinity }}
-        className={`w-3 h-3 rounded-full border border-gray-600 ${
-          isOn ? colorClasses[color] : colorClassesOff[color]
-        }`}
+        className={`w-3 h-3 rounded-full border border-gray-600 ${isOn ? colorClasses[color] : colorClassesOff[color]
+          }`}
       />
       <span className="text-[8px] text-gray-400 font-courier">{label}</span>
     </div>

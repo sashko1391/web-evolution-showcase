@@ -1,26 +1,37 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, useScroll } from 'framer-motion';
+import { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import FlashPreloader from '@/components/eras/era2/FlashPreloader';
+import MySpaceTop8 from '@/components/eras/era2/MySpaceTop8';
+import GlitterTextGenerator from '@/components/eras/era2/GlitterTextGenerator';
+import AutoplayMusic from '@/components/eras/era2/AutoplayMusic';
 
 export default function Era2() {
   const [showPreloader, setShowPreloader] = useState(false);
   const [preloaderComplete, setPreloaderComplete] = useState(false);
-  const { scrollY } = useScroll();
+  const sectionRef = useRef<HTMLElement>(null);
+  const triggered = useRef(false);
 
   useEffect(() => {
-    // Trigger preloader when scrolling into Era 2 section
-    const unsubscribe = scrollY.on('change', (latest) => {
-      // Assuming Era 2 starts around 2000px (after Intro + Era 1)
-      // Adjust this value based on your actual layout
-      if (latest > 1800 && !showPreloader && !preloaderComplete) {
-        setShowPreloader(true);
-      }
-    });
+    const section = sectionRef.current;
+    if (!section || triggered.current) return;
 
-    return () => unsubscribe();
-  }, [scrollY, showPreloader, preloaderComplete]);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Only trigger if actually scrolled to the section (not on initial load)
+        if (entry.isIntersecting && window.scrollY > 200 && !triggered.current) {
+          triggered.current = true;
+          setShowPreloader(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   const handlePreloaderComplete = () => {
     setPreloaderComplete(true);
@@ -28,8 +39,8 @@ export default function Era2() {
   };
 
   return (
-    <section className="relative min-h-screen bg-gradient-to-b from-[#000033] to-[#000000] overflow-hidden">
-      
+    <section ref={sectionRef} className="relative min-h-screen bg-gradient-to-b from-[#000033] to-[#000000] overflow-hidden">
+
       {/* Flash Preloader - shows on first scroll into Era 2 */}
       {showPreloader && !preloaderComplete && (
         <FlashPreloader onComplete={handlePreloaderComplete} />
@@ -42,7 +53,7 @@ export default function Era2() {
         transition={{ duration: 0.5 }}
         className="relative z-10 container mx-auto px-4 py-20"
       >
-        
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -63,8 +74,8 @@ export default function Era2() {
 
         {/* Cultural Moments Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          
-          {/* 1. Flash Preloader (already shown) */}
+
+          {/* 1. Flash Preloader (replay) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -79,7 +90,10 @@ export default function Era2() {
                 Чекай, поки завантажиться... або skip
               </p>
               <button
-                onClick={() => setShowPreloader(true)}
+                onClick={() => {
+                  setPreloaderComplete(false);
+                  setShowPreloader(true);
+                }}
                 className="px-6 py-2 bg-gradient-to-b from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white rounded-lg font-bold transition-all duration-300 shadow-lg shadow-orange-500/50"
               >
                 Show Preloader
@@ -87,64 +101,47 @@ export default function Era2() {
             </div>
           </motion.div>
 
-          {/* 2. MySpace Top 8 - Coming Soon */}
+          {/* 2. MySpace Top 8 */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.3 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-8 hover:border-pink-500/50 transition-all duration-300"
+            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 hover:border-pink-500/50 transition-all duration-300"
           >
-            <div className="text-center">
-              <div className="text-6xl mb-4">👥</div>
-              <h3 className="text-2xl font-bold text-white mb-2">MySpace Top 8</h3>
-              <p className="text-gray-400 mb-4">
-                Хто в твоєму Top 8?
-              </p>
-              <div className="px-6 py-2 bg-gray-700 text-gray-500 rounded-lg font-bold cursor-not-allowed inline-block">
-                Coming Soon...
-              </div>
-            </div>
+            <MySpaceTop8 />
           </motion.div>
 
-          {/* 3. Autoplay Music - Coming Soon */}
+          {/* 3. Autoplay Music */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.4 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-8 hover:border-purple-500/50 transition-all duration-300"
+            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 hover:border-purple-500/50 transition-all duration-300"
           >
-            <div className="text-center">
-              <div className="text-6xl mb-4">🎵</div>
-              <h3 className="text-2xl font-bold text-white mb-2">Profile Music</h3>
-              <p className="text-gray-400 mb-4">
-                Autoplay твій улюблений трек
-              </p>
-              <div className="px-6 py-2 bg-gray-700 text-gray-500 rounded-lg font-bold cursor-not-allowed inline-block">
-                Coming Soon...
-              </div>
+            <div className="mb-4 text-center">
+              <div className="text-4xl mb-2">🎵</div>
+              <h3 className="text-lg font-bold text-white">Profile Music</h3>
+              <p className="text-gray-400 text-xs mb-3">Autoplay твій улюблений трек</p>
             </div>
+            <AutoplayMusic />
           </motion.div>
 
-          {/* 4. Glitter Text - Coming Soon */}
+          {/* 4. Glitter Text */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.5 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-8 hover:border-green-500/50 transition-all duration-300"
+            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-6 hover:border-green-500/50 transition-all duration-300"
           >
-            <div className="text-center">
-              <div className="text-6xl mb-4">✨</div>
-              <h3 className="text-2xl font-bold text-white mb-2">Glitter Text</h3>
-              <p className="text-gray-400 mb-4">
-                Створи блискучий текст
-              </p>
-              <div className="px-6 py-2 bg-gray-700 text-gray-500 rounded-lg font-bold cursor-not-allowed inline-block">
-                Coming Soon...
-              </div>
+            <div className="mb-4 text-center">
+              <div className="text-4xl mb-2">✨</div>
+              <h3 className="text-lg font-bold text-white">Glitter Text</h3>
+              <p className="text-gray-400 text-xs mb-3">Створи блискучий текст</p>
             </div>
+            <GlitterTextGenerator />
           </motion.div>
 
         </div>

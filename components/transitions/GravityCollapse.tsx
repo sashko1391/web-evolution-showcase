@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
 interface GravityCollapseProps {
@@ -9,6 +10,11 @@ interface GravityCollapseProps {
 
 export default function GravityCollapse({ text, onComplete }: GravityCollapseProps) {
   const letters = text.split('');
+  const [viewportHeight, setViewportHeight] = useState(800);
+
+  useEffect(() => {
+    setViewportHeight(window.innerHeight);
+  }, []);
 
   return (
     <div className="inline-block">
@@ -18,7 +24,7 @@ export default function GravityCollapse({ text, onComplete }: GravityCollapsePro
           className="inline-block"
           initial={{ y: 0, rotate: 0, opacity: 1 }}
           animate={{
-            y: window.innerHeight + 100,
+            y: viewportHeight + 100,
             rotate: Math.random() * 360 - 180,
             opacity: 0,
           }}
